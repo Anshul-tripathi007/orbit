@@ -1,0 +1,104 @@
+# Orbit packaging. Two builds from one codebase:
+#   macOS:   DMG + ZIP for arm64 (Apple Silicon) and x64 (Intel)   → npm run dist:mac   (run on macOS)
+#   Windows: NSIS installer for x64 + arm64, portable exe for x64  → npm run dist:win   (run on Windows)
+appId: com.orbit.desktop
+productName: Orbit
+copyright: Copyright © 2026 Orbit contributors
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: release/${version}
+  buildResources: build
+
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+  - '!**/node_modules/**/{test,tests,__tests__,docs,example,examples}/**'
+  - '!**/node_modules/**/*.{md,markdown,ts,map}'
+  - '!**/node_modules/@img/sharp-linux*/**'
+  - '!**/node_modules/@img/sharp-libvips-linux*/**'
+  - '!**/node_modules/uiohook-napi/prebuilds/linux-*/**'
+  - '!**/node_modules/libheif-js/libheif/**'
+  - '!**/node_modules/libheif-js/libheif-wasm/libheif.js'
+
+# Native modules (N-API) must live outside the asar archive.
+asarUnpack:
+  - '**/node_modules/sharp/**'
+  - '**/node_modules/@img/**'
+  - '**/node_modules/uiohook-napi/**'
+npmRebuild: false
+
+extraResources:
+  # FFmpeg/FFprobe for the target platform+arch (fetched by scripts/fetch-binaries.mjs).
+  - from: resources/binaries/${os}-${arch}
+    to: binaries
+    filter: ['**/*']
+  - from: assets
+    to: assets
+    filter: ['**/*']
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+
+mac:
+  category: public.app-category.utilities
+  icon: build/icon.png
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Signing identity is picked from the keychain/CSC_LINK when present; unsigned local builds otherwise.
+  notarize: false
+  extraResources:
+    - from: native/macos
+      to: native
+      filter: ['**/*']
+  extendInfo:
+    NSAppleEventsUsageDescription: Orbit reads which files are selected in Finder when you press the Orbit shortcut. It never controls Finder otherwise.
+    LSMultipleInstancesProhibited: true
+    LSApplicationCategoryType: public.app-category.utilities
+
+dmg:
+  sign: false
+  contents:
+    - x: 140
+      y: 190
+    - x: 400
+      y: 190
+      type: link
+      path: /Applications
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+  extraResources:
+    - from: native/windows
+      to: native
+      filter: ['**/*']
+  # Signing is performed only when CSC_LINK / WIN_CSC_LINK are provided (see docs/DISTRIBUTION.md).
+  signAndEditExecutable: true
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: Orbit
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+
+portable:
+  artifactName: ${productName}-${version}-portable-${arch}.${ext}
+
+publish: null

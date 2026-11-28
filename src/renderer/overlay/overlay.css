@@ -1,0 +1,81 @@
+html,
+body,
+#root {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ring-root {
+  transform-origin: 50% 50%;
+  animation: ring-open 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+.ring-slice {
+  transform-origin: 280px 280px;
+  animation: slice-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.ring-outer {
+  transform-origin: 280px 280px;
+  animation: outer-in 200ms cubic-bezier(0.25, 1.2, 0.5, 1) both;
+}
+
+.ring-closing {
+  animation: ring-close 110ms ease-in both;
+}
+
+.ring-static,
+.ring-static .ring-slice,
+.ring-static .ring-outer {
+  animation: none !important;
+}
+
+@keyframes ring-open {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slice-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes outer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ring-close {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}

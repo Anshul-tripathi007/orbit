@@ -1,0 +1,13 @@
+node_modules/
+out/
+release/
+dist/
+coverage/
+test-results/
+playwright-report/
+resources/binaries/*/
+tests/.tmp/
+*.log
+.DS_Store
+Thumbs.db
+src/renderer/public/pdfjs/
